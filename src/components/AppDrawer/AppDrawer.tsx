@@ -10,6 +10,7 @@ import {
   Typography,
 } from '@mui/material'
 import HomeIcon from '@mui/icons-material/Home'
+import MailIcon from '@mui/icons-material/Mail'
 import CloseIcon from '@mui/icons-material/Close'
 import { useContext } from 'react'
 import { useNavigate } from '@tanstack/react-router'
@@ -27,6 +28,11 @@ export function AppDrawer({ open, setOpen }: IAppDrawerProps) {
 
   const drawerList = [
     { text: isPL ? 'Start' : 'Home', navigationLink: '/', icon: <HomeIcon /> },
+    {
+      text: isPL ? 'Wiadomości' : 'Messages',
+      navigationLink: '/messages',
+      icon: <MailIcon />,
+    },
   ]
 
   return (

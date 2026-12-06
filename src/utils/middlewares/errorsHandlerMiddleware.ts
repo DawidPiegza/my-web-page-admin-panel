@@ -63,7 +63,7 @@ const messageByCode: Record<string, Message> = {
   '08006': messages.retryable,
 }
 
-export const databaseErrorsHandlerMiddleware = createMiddleware().server(
+export const errorsHandlerMiddleware = createMiddleware().server(
   async ({ next, context }) => {
     try {
       return await next({ context: context })
@@ -76,7 +76,14 @@ export const databaseErrorsHandlerMiddleware = createMiddleware().server(
       const message =
         (code ? messageByCode[code] : undefined) ?? messages.unknown
 
-      throw new Error(message['en'], { cause: error })
+      throw new Error(
+        message[
+          (context as { lang?: 'PL' | 'ENG' } | undefined)?.lang === 'PL'
+            ? 'pl'
+            : 'en'
+        ],
+        { cause: error },
+      )
     }
   },
 )

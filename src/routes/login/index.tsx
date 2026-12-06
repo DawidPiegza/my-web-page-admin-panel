@@ -5,8 +5,6 @@ import {
   Box,
   Button,
   Container,
-  IconButton,
-  InputAdornment,
   Paper,
   TextField,
   Typography,
@@ -17,8 +15,7 @@ import { useContext } from 'react'
 import { AppLanguageContext } from '#/contexts/AppLanguageContext'
 import { useMutation } from '@tanstack/react-query'
 import { enqueueSnackbar } from 'notistack'
-import type { ZodObject, ZodEmail, ZodString } from 'zod'
-import type { $strip } from 'zod/v4/core'
+import { useForm } from '@tanstack/react-form'
 
 export const Route = createFileRoute('/login/')({
   component: RouteComponent,
@@ -41,14 +38,13 @@ function RouteComponent() {
       enqueueSnackbar(error.message, { variant: 'error' })
     },
     onSuccess: () => {
-      enqueueSnackbar(
-        isPL ? 'Wiadomość wysłana pomyślnie' : 'Message sent successfully',
-        { variant: 'success' },
-      )
+      enqueueSnackbar(isPL ? 'Logowanie się powiodło' : 'Login successful', {
+        variant: 'success',
+      })
     },
   })
 
-  const form = useForm({
+  const loginForm = useForm({
     defaultValues: {
       email: '',
       password: '',
@@ -87,35 +83,51 @@ function RouteComponent() {
 
         <Box
           component="form"
-          noValidate
+          onSubmit={(e) => {
+            e.preventDefault()
+            loginForm.handleSubmit(e)
+          }}
           sx={{ mt: 3, display: 'flex', flexDirection: 'column', gap: 2.5 }}
         >
-          <TextField
-            id="login-email"
+          <loginForm.Field
             name="email"
-            type="email"
-            label={isPL ? 'Adres e-mail' : 'Email address'}
-            autoComplete="username"
-            autoFocus
-            fullWidth
+            children={(field) => (
+              <TextField
+                id="login-email"
+                name={field.name}
+                type="email"
+                label={isPL ? 'Adres e-mail' : 'Email address'}
+                autoComplete="username"
+                autoFocus
+                value={field.state.value}
+                onBlur={field.handleBlur}
+                onChange={(e) => field.handleChange(e.target.value)}
+                error={field.state.meta.errors.length > 0}
+                helperText={field.state.meta.errors
+                  .map((err) => String(err?.message))
+                  .join(', ')}
+                fullWidth
+              />
+            )}
           />
-          <TextField
-            id="login-password"
-            name="password"
-            label={isPL ? 'Hasło' : 'Password'}
-            autoComplete="current-password"
-            fullWidth
-
-            slotProps={{
-              input: {
-                endAdornment: (
-                  <InputAdornment position="end">
-                    <IconButton edge="end"></IconButton>
-                  </InputAdornment>
-                ),
-              },
-            }}
-          />
+          <loginForm.Field name="password">
+            {(field) => (
+              <TextField
+                id="login-password"
+                name={field.name}
+                type="password"
+                label={isPL ? 'Hasło' : 'Password'}
+                autoComplete="current-password"
+                value={field.state.value}
+                onBlur={field.handleBlur}
+                onChange={(e) => field.handleChange(e.target.value)}
+                error={field.state.meta.errors.length > 0}
+                helperText={field.state.meta.errors
+                  .map((err) => String(err?.message))
+                  .join(', ')}
+              />
+            )}
+          </loginForm.Field>
 
           <Button type="submit" variant="contained" fullWidth>
             {isPL ? 'Zaloguj się' : 'Sign in'}
@@ -124,14 +136,4 @@ function RouteComponent() {
       </Paper>
     </Container>
   )
-}
-function useForm(arg0: {
-  defaultValues: { email: string; password: string }
-  validators: {
-    onBlur: ZodObject<{ email: ZodEmail; password: ZodString }, $strip>
-    onSubmit: ZodObject<{ email: ZodEmail; password: ZodString }, $strip>
-  }
-  onSubmit: ({ value }: { value: any }) => Promise<void>
-}) {
-  throw new Error('Function not implemented.')
 }

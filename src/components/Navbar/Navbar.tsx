@@ -28,7 +28,10 @@ export function Navbar({
     useContext(AppLanguageContext)
   const isPL = language.appLanguage === 'PL'
 
-  const navLinks = [{ label: isPL ? 'Start' : 'Home', to: '/' }]
+  const navLinks = [
+    { label: isPL ? 'Start' : 'Home', to: '/' },
+    { label: isPL ? 'Wiadomości' : 'Messages', to: '/messages' },
+  ]
 
   return (
     <AppBar
